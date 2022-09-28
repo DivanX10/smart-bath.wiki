@@ -9,8 +9,7 @@ external_converters:
 
 Наглядный вид файлов в папке zigbee2mqtt, где лежат внешние конвертеры и прочие файлы
 
-![image](https://user-images.githubusercontent.com/64090632/192893961-85aa88e9-e6f1-4fb7-b9c0-980b17e51782.png)
-
+![image](https://user-images.githubusercontent.com/64090632/192894626-1e48a443-80a3-431e-9388-4b3d6671c6b7.png)
 
 
 Более подробно про внешние конвертеры можно прочитать [здесь](https://www.zigbee2mqtt.io/advanced/support-new-devices/01_support_new_devices.html#_3-adding-converter-s-for-your-device)
