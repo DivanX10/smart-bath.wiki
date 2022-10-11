@@ -6,7 +6,7 @@
 
 
 <details>
-  <summary>Подключаем электропривод TIM M030101DAB к 8 канальному реле</summary>
+  <summary>Схема подключения электропривода TIM M030101DAB</summary>
   
 ![image](https://user-images.githubusercontent.com/64090632/192661439-45a36bf8-7c3b-4d5f-8ef0-2a789d6cc8b5.png) 
 </details>
