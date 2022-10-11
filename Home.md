@@ -6,3 +6,5 @@
 * [Подключаем электропривод TIM M030101DAB](https://github.com/DivanX10/smart-bath/wiki/Подключаем-электропривод-TIM-M030101DAB)
 * [Подключаем водосчетчик](https://github.com/DivanX10/smart-bath/wiki/Подключаем-водосчетчик)
 * [Подключаем датчик температуры воды DS18B20](https://github.com/DivanX10/smart-bath/wiki/Подключаем-датчик-температуры-воды-DS18B20)
+* [Подключаем датчик воды XKC-Y25-V](https://github.com/DivanX10/smart-bath/wiki/Подключаем-датчик-воды-XKC-Y25-V)
+
