@@ -1,6 +1,9 @@
 Добро пожаловать в википедию проекта "Умная ванна"
 
 * Смотрим видео [Умная ванна: Первые шаги. Подключили электропривод трехходового клапана и водосчетчик](https://youtu.be/ZzXA0fmfR-c)
+
+* [Схема 8 канального реле](https://github.com/DivanX10/smart-bath/wiki/Схема-8-канального-реле)
+* [Общая конфигурация PTVO для умной ванны](https://github.com/DivanX10/smart-bath/wiki/Общая-конфигурация-PTVO-для-умной-ванны)
 * [Как залить собранную прошивку в 8-ми канальное реле?](https://github.com/DivanX10/smart-bath/wiki/Как-залить-собранную-прошивку-в-8-ми-канальное-реле%3F)
 * [Как в zigbee2mqtt подключить внешний конвертер?](https://github.com/DivanX10/smart-bath/wiki/Как-в-zigbee2mqtt-подключить-внешний-конвертер%3F)
 * [Подключаем электропривод TIM M030101DAB](https://github.com/DivanX10/smart-bath/wiki/Подключаем-электропривод-TIM-M030101DAB)
@@ -9,8 +12,6 @@
 * [Подключаем датчик воды XKC-Y25-V](https://github.com/DivanX10/smart-bath/wiki/Подключаем-датчик-воды-XKC-Y25-V)
 * [Подключаем датчик допплера (микроволновый датчик обнаружения человека) MH-ET LIVE HB100 X 10,525 ГГц](https://github.com/DivanX10/smart-bath/wiki/Подключаем-датчик-допплера-MH-ET-LIVE-HB100-X-10,525-ГГц)
 * [Подключаем сервопривод](https://github.com/DivanX10/smart-bath/wiki/Подключаем-сервопривод)
-* [Общая конфигурация PTVO для умной ванны](https://github.com/DivanX10/smart-bath/wiki/Общая-конфигурация-PTVO-для-умной-ванны)
-
 
 
 
