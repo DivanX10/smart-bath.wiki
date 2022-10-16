@@ -3,7 +3,7 @@
   <summary>Схема подключения датчика воды XKC-Y25-V</summary>
   
 
-![image](https://user-images.githubusercontent.com/64090632/196011186-096e0d73-cb15-4072-a249-508dcc9df4cb.png)
+![image](https://user-images.githubusercontent.com/64090632/196035236-b489f592-90bd-449b-b238-b6562242735e.png)
   
 </details>
 
