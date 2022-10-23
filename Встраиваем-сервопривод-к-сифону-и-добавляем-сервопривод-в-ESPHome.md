@@ -1,0 +1,204 @@
+
+Рассверливаем ось втулки вала, чтобы рычаг сервопривода держался надежно. Рычаг для сервопривода идет в комплекте. Также нужен любой болт диаметром в 2 мм и длинной 1 см
+
+![image](https://user-images.githubusercontent.com/64090632/197411718-69072249-ecbd-42a6-9b27-be05ec59f63a.png)
+
+Примеряем мотор к сифону
+
+![image](https://user-images.githubusercontent.com/64090632/197411777-e28ece66-3c57-4b33-a354-e280fa13da13.png)
+
+Прячем сервомотор и esp8266 в распределительную коробку. На фото коробка распределительная TUNDRA 80х80х50 мм, IP54. 
+
+![image](https://user-images.githubusercontent.com/64090632/197411762-c1db57e3-6c4d-40b6-8203-756b7ebdad6d.png)
+
+
+Добавляем сервопривод в ESPHome 
+
+```
+esphome:
+  name: servo_smartbath
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+#Учетные данные Wi-Fi для подключения платы к домашней сети
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: on
+
+#Если не будет связи с WiFi, то поднимется точка доступа
+  ap:
+    ssid: !secret ap_esp_ssid
+    password: !secret ap_esp_password
+
+#Веб сервер
+web_server:
+  port: 80
+
+#Журналирование
+logger:
+
+
+#Сброс данных на флэш-накопитель для уменьшения износа флеш-накопителя
+preferences:
+  flash_write_interval: 1min
+
+
+#OTA и API
+ota:
+  password: "esphome"
+api:
+  password: "esphome"
+  services:
+   - service: control_servo
+     variables:
+       level: float
+     then:
+       - servo.write:
+           id: servo_control
+           level: !lambda 'return level / 100.0;'
+       - sensor.template.publish:
+           id: servo_sensor
+           state: !lambda 'return (float)level;'
+
+#Платформа вывода
+output:
+  - platform: ledc
+    id: pwm_output
+    pin: 13
+    frequency: 50 Hz
+
+#Переменные конфигурации: выход (обязательно, идентификатор): идентификатор выходного компонента, который будет использоваться для данного сервопривода
+servo:
+  - id: servo_control
+    output: pwm_output
+    auto_detach_time: 0s
+    transition_length: 5s
+
+#Сенсоры
+sensor:
+#Сенсор WiFi сигнала
+  - platform: wifi_signal
+    name: gateway wifi signal
+    update_interval: 30s
+    unit_of_measurement: "dBa"
+    accuracy_decimals: 0
+
+#Сенсор позиции сервомотора
+  - platform: template
+    name: servo sensor position
+    id: servo_sensor
+    on_value:
+      then:
+        - script.execute: script_servo
+
+#Выключатели
+switch:
+#Перезагрузить esp
+  - platform: restart
+    name: gateway restart
+
+#Выключатель сервопривода с начальной и конечной позицией
+  - platform: template
+    id: servo_control_switch
+    name: servo start/end
+    icon: mdi:bathtub
+    restore_state: true
+    turn_on_action:
+      - switch.template.publish:
+         id: servo_control_switch
+         state: true
+      - sensor.template.publish:
+          id: servo_sensor
+          state: !lambda 'return id(servo_start).state;'
+      - servo.write:
+         id: servo_control
+         level: !lambda 'return (id(servo_start).state/100);'
+    turn_off_action:
+      - switch.template.publish:
+         id: servo_control_switch
+         state: false
+      - sensor.template.publish:
+          id: servo_sensor
+          state: !lambda 'return id(servo_stop).state;'
+      - servo.write:
+         id: servo_control
+         level: !lambda 'return (id(servo_stop).state/100);'
+
+#Скрипт script_servo
+script:
+  - id: script_servo
+    then:
+      - if:
+          condition:
+            - lambda: 'return id(servo_sensor).state == id(servo_start).state;'
+          then:
+            - sensor.template.publish:
+               id: servo_sensor
+               state: !lambda 'return (id(servo_start).state/100);'
+            - switch.turn_on: servo_control_switch
+      - if:
+          condition:
+            and:
+              - lambda: 'return id(servo_sensor).state == id(servo_stop).state;'
+          then:
+            - sensor.template.publish:
+               id: servo_sensor
+               state: !lambda 'return id(servo_stop).state;'
+            - switch.turn_off: servo_control_switch
+
+#Добавляем ползунок для управления сервоприводом
+number:
+  - platform: template
+    name: servo position
+    min_value: -100
+    max_value: 100
+    update_interval: 5s 
+    mode: slider #slider/box
+    lambda: 'return id(servo_sensor).state;' 
+    step: 1
+    set_action:
+      then:
+        - servo.write:
+           id: servo_control
+           level: !lambda 'return x / 100.0;'
+        - sensor.template.publish:
+           id: servo_sensor
+           state: !lambda 'return x;'
+
+#Указываем начальную позицию сервопривода  
+  - platform: template
+    name: servo start position
+    id: servo_start
+    min_value: -100
+    max_value: 100
+    mode: box #slider/box
+    step: 1
+    optimistic: true
+    restore_value: true
+ 
+#Указываем конечную позицию сервопривода  
+  - platform: template
+    name: servo end position
+    id: servo_stop
+    min_value: -100
+    max_value: 100
+    mode: box #slider/box
+    step: 1
+    optimistic: true
+    restore_value: true
+
+
+```
+
+Вид в ESPHome
+![image](https://user-images.githubusercontent.com/64090632/197412383-5e817ea8-b10f-4c24-bdc9-03ea47b4f306.png)
+
+Вид в Home Assistant
+![image](https://user-images.githubusercontent.com/64090632/197412329-8411892a-11cc-423a-a000-c02ccaa97ab3.png)
+
+
+
