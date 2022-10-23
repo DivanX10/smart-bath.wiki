@@ -12,7 +12,7 @@
 * [Подключаем датчик воды XKC-Y25-V](https://github.com/DivanX10/smart-bath/wiki/Подключаем-датчик-воды-XKC-Y25-V)
 * [Подключаем датчик допплера (микроволновый датчик обнаружения человека) MH-ET LIVE HB100 X 10,525 ГГц](https://github.com/DivanX10/smart-bath/wiki/Подключаем-датчик-допплера-MH-ET-LIVE-HB100-X-10,525-ГГц)
 * [Подключаем сервопривод](https://github.com/DivanX10/smart-bath/wiki/Подключаем-сервопривод)
-
+* [Встраиваем сервопривод к сифону и добавляем сервопривод в ESPHome](https://github.com/DivanX10/smart-bath/wiki/Встраиваем-сервопривод-к-сифону-и-добавляем-сервопривод-в-ESPHome)
 
 
 
