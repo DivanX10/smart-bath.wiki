@@ -1,3 +1,47 @@
+## Именование объектов 8-канального реле zigbee
+
+Используем customize для именования объектов. Подробнее про customize читаем [здесь](https://www.home-assistant.io/docs/configuration/customizing-devices#reloading-customize)
+> Важно! Необходимо переименовать объекты там, где указано в комментариях
+
+<details>
+  <summary>Настройка объектов</summary>
+  
+```
+#Настройка объектов https://www.home-assistant.io/docs/configuration/customizing-devices#reloading-customize
+
+#Объект L1 переименовать в switch.smartbath_electric_drive_left
+switch.smartbath_electric_drive_left:
+  friendly_name: 'Электропривод: Налево'
+  icon: mdi:arrow-left-bold
+
+#Объект L2 переименовать в switch.smartbath_electric_drive_right
+switch.smartbath_electric_drive_right:
+  friendly_name: 'Электропривод: Направо'
+  icon: mdi:arrow-right-bold
+
+#Объект temperature_l4 переименовать в sensor.smartbath_current_water_temperature
+sensor.smartbath_current_water_temperature:
+  friendly_name: 'Текущая температура воды'
+  icon: mdi:coolant-temperature
+
+#Объект water_leak_l6 переименовать в binary_sensor.smartbath_water_level_1
+binary_sensor.smartbath_water_level_1:
+  friendly_name: 'Уровень воды 1'
+  icon: mdi:waves-arrow-up
+
+#Объект water_leak_l7 переименовать в binary_sensor.smartbath_water_level_2
+binary_sensor.smartbath_water_level_2:
+  friendly_name: 'Уровень воды 2'
+  icon: mdi:waves-arrow-up
+
+#Объект occupancy_l8 переименовать в binary_sensor.smartbath_occupancy
+binary_sensor.smartbath_occupancy:
+  friendly_name: 'Человек в ванне'
+  icon: mdi:motion-sensor
+```
+  
+</details>
+
 ## Внешний вид панели управление умной ванной
 
 ![image](https://user-images.githubusercontent.com/64090632/198380609-ce603a05-1940-4fbd-b22f-bf2949327132.png)
