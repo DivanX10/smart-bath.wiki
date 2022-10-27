@@ -1,4 +1,335 @@
-111
+## Внешний вид панели управление умной ванной
+
+![image](https://user-images.githubusercontent.com/64090632/198380609-ce603a05-1940-4fbd-b22f-bf2949327132.png)
+
+> Создаем любую карточку и переключаем карточку в текстовый редактор, далее копируем код. Кто не знает как это сделать, читаем "Пошагово как создать карточку в Lovelace и добавить код для панели управления" или пропускаем этот шаг
+
+<details>
+  <summary>Пошагово как создать карточку в Lovelace и добавить код для панели управления</summary>
+
+**1) Нажимаем на 3 точки справа и выбираем "Изменить панель"**
+
+![image](https://user-images.githubusercontent.com/64090632/198382192-f9d81bde-8b01-454b-8379-dbf0e7b4c52f.png)
+
+**2) Добавляем карточку**
+
+![image](https://user-images.githubusercontent.com/64090632/198381746-80731115-d7be-44bb-81a5-539d67c5e6c3.png)
+
+**3) Выбираем любую карточку, например кнопка**
+
+![image](https://user-images.githubusercontent.com/64090632/198382062-38ff0703-c832-4264-943e-c6b046294b8b.png)
+
+**4) В открывшейся карточке выбираем "Текстовый редактор"**
+
+![image](https://user-images.githubusercontent.com/64090632/198382406-3a3a1e1a-7957-48a9-a95e-eb32f5885b76.png)
+
+**5) Стираем код полностью, потом копируем код ниже, вставляем и сохраняем **
+
+![image](https://user-images.githubusercontent.com/64090632/198382532-4843b29f-8030-499d-b7bb-a7ca21ab293a.png)
+![image](https://user-images.githubusercontent.com/64090632/198383001-0d3d5647-0f01-4727-a5ff-4507012db0f0.png)
+
+
+</details>
+
+
+<details>
+  <summary>Код панели управления</summary>
+  
+
+```
+type: horizontal-stack
+cards:
+  - type: vertical-stack
+    cards:
+      - square: false
+        columns: 2
+        type: grid
+        cards:
+          - type: custom:flex-horseshoe-card
+            entities:
+              - entity: sensor.smartbath_current_water_temperature
+                attribute: temperature
+                decimals: 1
+                unit: °C
+                area: Текущая °C воды
+            show:
+              horseshoe_style: lineargradient
+            layout:
+              states:
+                - id: 0
+                  entity_index: 0
+                  xpos: 50
+                  ypos: 60
+                  styles:
+                    - font-size: 4.5em;
+              areas:
+                - id: 0
+                  entity_index: 0
+                  xpos: 50
+                  ypos: 35
+                  styles:
+                    - font-size: 1em;
+                    - opacity: 0.8;
+            horseshoe_scale:
+              min: -10
+              max: 40
+            color_stops:
+              '10': red
+              '18': blue
+          - type: custom:flex-horseshoe-card
+            entities:
+              - entity: >-
+                  sensor.smartbath_electric_drive_difference_between_current_and_target_water_temperature
+                attribute: temperature
+                decimals: 1
+                unit: °C
+                area: Целевая °C воды
+            show:
+              horseshoe_style: lineargradient
+            layout:
+              states:
+                - id: 0
+                  entity_index: 0
+                  xpos: 50
+                  ypos: 60
+                  styles:
+                    - font-size: 4.5em;
+              areas:
+                - id: 0
+                  entity_index: 0
+                  xpos: 50
+                  ypos: 35
+                  styles:
+                    - font-size: 1em;
+                    - opacity: 0.8;
+            horseshoe_scale:
+              min: -10
+              max: 40
+            color_stops:
+              '10': red
+              '18': blue
+      - square: false
+        columns: 3
+        type: grid
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Уровень воды 1
+            secondary: ''
+            icon: >-
+              {{ is_state("binary_sensor.smartbath_water_level_1","on") |
+              iif("mdi:waves", "mdi:wave") }}
+            multiline_secondary: true
+            fill_container: true
+            hold_action:
+              action: none
+            double_tap_action:
+              action: none
+            icon_color: >-
+              {{ is_state("binary_sensor.smartbath_water_level_1","on") |
+              iif("red", "green") }}
+            layout: vertical
+            tap_action:
+              action: more-info
+            entity: binary_sensor.smartbath_water_level_1
+            card_mod:
+              style: |
+                ha-card {
+                  --icon-size: 50px;
+                  --icon-symbol-size: 0.7em;
+                }
+          - type: custom:mushroom-template-card
+            primary: Уровень воды 2
+            secondary: ''
+            icon: >-
+              {{ is_state("binary_sensor.smartbath_water_level_2","on") |
+              iif("mdi:waves", "mdi:wave") }}
+            layout: vertical
+            multiline_secondary: true
+            fill_container: true
+            hold_action:
+              action: none
+            double_tap_action:
+              action: none
+            icon_color: >-
+              {{ is_state("binary_sensor.smartbath_water_level_2","on") |
+              iif("red", "green") }}
+            entity: binary_sensor.smartbath_water_level_2
+            tap_action:
+              action: more-info
+            card_mod:
+              style: |
+                ha-card {
+                  --icon-size: 50px;
+                  --icon-symbol-size: 0.7em;
+                }
+          - type: custom:mushroom-template-card
+            primary: Человек в ванне
+            secondary: ''
+            icon: >-
+              {{ is_state("binary_sensor.smartbath_occupancy","on") |
+              iif("mdi:motion-sensor", "mdi:motion-sensor-off") }}
+            layout: vertical
+            multiline_secondary: true
+            fill_container: true
+            hold_action:
+              action: none
+            double_tap_action:
+              action: none
+            icon_color: >-
+              {{ is_state("binary_sensor.smartbath_occupancy","on") | iif("red",
+              "green") }}
+            entity: binary_sensor.smartbath_occupancy
+            tap_action:
+              action: more-info
+            card_mod:
+              style: |
+                ha-card {
+                  --icon-size: 50px;
+                  --icon-symbol-size: 0.7em;
+                }
+          - type: custom:mushroom-template-card
+            primary: Задержка
+            secondary: >-
+              {{ states('input_number.smartbath_electric_drive_start_delay') }}
+              сек
+            icon: mdi:camera-timer
+            multiline_secondary: true
+            fill_container: true
+            hold_action:
+              action: none
+            double_tap_action:
+              action: none
+            icon_color: ''
+            entity: input_number.smartbath_electric_drive_start_delay
+            tap_action:
+              action: more-info
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --icon-size: 50px;
+                  --icon-symbol-size: 0.7em;
+                }
+          - type: custom:mushroom-template-card
+            primary: Сливной клапан
+            secondary: 'Позиция: {{ states(''sensor.servo_sensor_position'')}}'
+            icon: mdi:bathtub
+            layout: vertical
+            entity: switch.servo_start_end
+            multiline_secondary: true
+            fill_container: true
+            hold_action:
+              action: more-info
+            double_tap_action:
+              action: none
+            icon_color: >-
+              {{ is_state("switch.servo_start_end","on") | iif("green", "red")
+              }}
+            card_mod:
+              style: |
+                ha-card {
+                  --icon-size: 50px;
+                  --icon-symbol-size: 0.7em;
+                }
+  - type: vertical-stack
+    cards:
+      - type: custom:thermostat-card
+        entity: climate.smartbath_electric_drive_target_water_temperature
+        step: 1
+        pending: 2
+        title: ''
+      - square: true
+        columns: 3
+        type: grid
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Холоднее
+            secondary: ''
+            icon: mdi:arrow-left-bold
+            layout: vertical
+            fill_container: true
+            multiline_secondary: true
+            badge_icon: ''
+            icon_color: >-
+              {{ is_state("switch.smartbath_electric_drive_left","on") |
+              iif("blue") }}
+            badge_color: ''
+            entity: switch.smartbath_electric_drive_left
+            hold_action:
+              action: more-info
+            double_tap_action:
+              action: none
+            tap_action:
+              action: toggle
+            card_mod:
+              style: |
+                ha-card {
+                  --icon-size: 60px;
+                  --icon-symbol-size: 0.8em;
+                }
+          - type: custom:mushroom-template-card
+            primary: Авто
+            secondary: >-
+              {{
+              states('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature')
+              }}
+            icon: mdi:coolant-temperature
+            layout: vertical
+            entity: switch.smartbath_electric_drive_mixing_water
+            fill_container: true
+            multiline_secondary: true
+            badge_icon: ''
+            icon_color: >-
+              {{ is_state("switch.smartbath_electric_drive_mixing_water","on") |
+              iif("green") }}
+            badge_color: ''
+            card_mod:
+              style: |
+                ha-card {
+                  --icon-size: 60px;
+                  --icon-symbol-size: 0.8em;
+                }
+          - type: custom:mushroom-template-card
+            primary: Горячее
+            secondary: ''
+            icon: mdi:arrow-right-bold
+            layout: vertical
+            fill_container: true
+            multiline_secondary: true
+            badge_icon: ''
+            icon_color: >-
+              {{ is_state("switch.smartbath_electric_drive_right","on") |
+              iif("red") }}
+            badge_color: ''
+            entity: switch.smartbath_electric_drive_right
+            double_tap_action:
+              action: none
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            card_mod:
+              style: |
+                ha-card {
+                  --icon-size: 60px;
+                  --icon-symbol-size: 0.8em;
+                }
+
+```
+  
+</details>
+
+
+## Lovelace
+Необходимо скачать и установить интеграции:
+* **Thermostat Card:** https://github.com/fineemb/lovelace-thermostat-card
+* **Mushroom:** https://github.com/piitaya/lovelace-mushroom
+* **Mushroom Themes:** https://github.com/piitaya/lovelace-mushroom-themes
+* **Flex horseshoe card:** https://github.com/AmoebeLabs/flex-horseshoe-card
+* **Lovelace layout card:** https://github.com/thomasloven/lovelace-layout-card
+* **Card mod:** https://github.com/thomasloven/lovelace-card-mod
+
+
 
 
 ## Сенсоры и вспомогательные элементы
@@ -14,11 +345,6 @@
 #Шаблоны https://www.home-assistant.io/docs/configuration/templating/
 #MQTT HVAC https://www.home-assistant.io/integrations/climate.mqtt/
 #MQTT Switch https://www.home-assistant.io/integrations/switch.mqtt/
-#Lovelace Thermostat Card https://github.com/fineemb/lovelace-thermostat-card
-#Lovelace Mushroom https://github.com/piitaya/lovelace-mushroom
-#Lovelace Flex horseshoe card https://github.com/AmoebeLabs/flex-horseshoe-card
-#Lovelace Lovelace layout card https://github.com/thomasloven/lovelace-layout-card
-
 
 ################################ Сенсоры ################################
 sensor:
