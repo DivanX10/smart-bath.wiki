@@ -151,6 +151,7 @@ action:
       - conditions:
           - condition: trigger
             id: Смешивание воды включено
+            alias: Смешивание воды включено
         sequence:
           - service: climate.set_hvac_mode
             data:
@@ -160,6 +161,7 @@ action:
       - conditions:
           - condition: trigger
             id: Смешивание воды выключено
+            alias: Смешивание воды выключено
         sequence:
           - service: climate.set_hvac_mode
             data:
@@ -167,6 +169,7 @@ action:
             target:
               entity_id: climate.smartbath_electric_drive_target_water_temperature
 mode: single
+
 ```
   
 </details>
