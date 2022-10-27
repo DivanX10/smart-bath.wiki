@@ -1,6 +1,6 @@
 ## Именование объектов 8-канального реле zigbee
 
-Используем customize для именования объектов. Подробнее про customize читаем [здесь](https://www.home-assistant.io/docs/configuration/customizing-devices#reloading-customize)
+Используем customize для именования объектов. Подробнее про customize читаем [здесь](https://www.home-assistant.io/docs/configuration/customizing-devices#manual-customization)
 > Важно! Необходимо переименовать объекты там, где указано в комментариях
 
 <details>
