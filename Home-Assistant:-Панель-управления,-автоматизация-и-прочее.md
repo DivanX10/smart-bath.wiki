@@ -7,8 +7,11 @@
   <summary>Настройка объектов</summary>
   
 ```
+#Умная ванна
 #Настройка объектов https://www.home-assistant.io/docs/configuration/customizing-devices#reloading-customize
-
+#Необходимо переименовать объекты там, где указано в комментариях
+##################################################################################
+#################### Настройка объектов для 8 канального реле ####################
 #Объект L1 переименовать в switch.smartbath_electric_drive_left
 switch.smartbath_electric_drive_left:
   friendly_name: 'Электропривод: Налево'
@@ -38,6 +41,72 @@ binary_sensor.smartbath_water_level_2:
 binary_sensor.smartbath_occupancy:
   friendly_name: 'Человек в ванне'
   icon: mdi:motion-sensor
+
+#Объект number.umnaia_vanna_kontroller_l13 переименовать в number.smartbath_water_meter_1
+number.smartbath_water_meter_1:
+  friendly_name: 'Водосчетчик 1'
+  icon: mdi:counter
+
+#Объект number.umnaia_vanna_kontroller_l14 переименовать в number.smartbath_water_meter_1
+number.smartbath_water_meter_2:
+  friendly_name: 'Водосчетчик 2'
+  icon: mdi:counter
+
+
+#############################################################################
+#################### Настройка объектов для сервопривода ####################
+#Сервопривод для управления сливным клапаном
+number.servo_start_position:
+  friendly_name: 'Стартовая позиция'
+
+number.servo_end_position:
+  friendly_name: 'Конечная позиция'
+
+number.servo_position:
+  friendly_name: 'Позиция'
+
+switch.servo_start_end:
+  friendly_name: 'Стартовая/конечная позиция'
+
+sensor.servo_sensor_position:
+  friendly_name: 'Позиция'
+
+switch.gateway_restart:
+  friendly_name: 'Перезагрузить'
+
+sensor.gateway_wifi_signal:
+  friendly_name: 'Уровень WiFI сигнала'
+
+#############################################################################################
+#################### Настройка объектов для регулируемого шарового крана ####################
+#Регулируемый шаровой кран Zigbee smart water valve (FK_V02) FrankEver
+#Объект switch.umnaia_vanna_reguliruemyi_sharovoi_kran переименовать в switch.smartbath_water_valve
+switch.smartbath_water_valve:
+  friendly_name: 'Вода'
+  icon: mdi:water-pump
+
+#Объект number.umnaia_vanna_reguliruemyi_sharovoi_kran_threshold переименовать в number.smartbath_water_pressure_adjustment
+number.smartbath_water_pressure_adjustment:
+  friendly_name: 'Напор воды'
+  icon: mdi:water-pump
+
+#Объект sensor.umnaia_vanna_reguliruemyi_sharovoi_kran_threshold переименовать в sensor.smartbath_water_pressure_adjustment
+sensor.smartbath_water_pressure_adjustment:
+  friendly_name: 'Напор воды'
+  icon: mdi:water-pump
+
+#Объект number.umnaia_vanna_reguliruemyi_sharovoi_kran_timer переименовать в number.smartbath_water_valve_timer
+number.smartbath_water_valve_timer:
+  friendly_name: 'Таймер'
+  icon: mdi:timer
+
+#Объект number.umnaia_vanna_reguliruemyi_sharovoi_kran_timer переименовать в sensor.smartbath_water_valve_timer
+sensor.smartbath_water_valve_timer:
+  friendly_name: 'Таймер'
+  icon: mdi:timer
+
+
+
 ```
   
 </details>
