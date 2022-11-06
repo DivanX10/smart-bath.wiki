@@ -206,6 +206,14 @@ cards:
                   --icon-size: 50px;
                   --icon-symbol-size: 0.7em;
                 }
+          - hours_to_show: 24
+            graph: none
+            type: sensor
+            detail: 1
+            entity: number.smartbath_water_meter_1
+            icon: mdi:counter
+            name: Водосчетчик
+            unit: L
           - type: custom:mushroom-template-card
             primary: Человек в ванне
             secondary: ''
@@ -232,18 +240,44 @@ cards:
                   --icon-symbol-size: 0.7em;
                 }
           - type: custom:mushroom-template-card
-            primary: Задержка
+            primary: >-
+              {% if
+              is_state("input_boolean.smartbath_electric_drive_delay_on_off",
+              "on") %}
+
+              Задержка
+
+              {% else %}
+
+              Без задержки
+
+              {% endif %}
             secondary: >-
+              {% if
+              is_state("input_boolean.smartbath_electric_drive_delay_on_off",
+              "on") %}
+
               {{ states('input_number.smartbath_electric_drive_start_delay') }}
               сек
+
+              {% else %}
+
+              {% endif %}
             icon: mdi:camera-timer
             multiline_secondary: true
             fill_container: true
             hold_action:
               action: none
             double_tap_action:
-              action: none
-            icon_color: ''
+              action: call-service
+              service: input_boolean.toggle
+              data: {}
+              target:
+                entity_id: input_boolean.smartbath_electric_drive_delay_on_off
+            icon_color: >-
+              {{
+              is_state("input_boolean.smartbath_electric_drive_delay_on_off","on")
+              | iif("green", "red") }}
             entity: input_number.smartbath_electric_drive_start_delay
             tap_action:
               action: more-info
@@ -255,7 +289,12 @@ cards:
                   --icon-symbol-size: 0.7em;
                 }
           - type: custom:mushroom-template-card
-            primary: Сливной клапан
+            primary: |-
+              {% if is_state("switch.servo_start_end", "on") %}
+              Клапан открыт
+              {% else %}
+              Клапан закрыт
+              {% endif %}
             secondary: 'Позиция: {{ states(''sensor.servo_sensor_position'')}}'
             icon: mdi:bathtub
             layout: vertical
@@ -275,6 +314,18 @@ cards:
                   --icon-size: 50px;
                   --icon-symbol-size: 0.7em;
                 }
+      - type: custom:mushroom-light-card
+        entity: light.smartbath_water_pressure_adjustment
+        show_brightness_control: true
+        show_color_control: true
+        collapsible_controls: false
+        primary_info: name
+        name: Подача воды
+        use_light_color: true
+        show_color_temp_control: true
+        secondary_info: state
+        fill_container: false
+        icon_type: icon
   - type: vertical-stack
     cards:
       - type: custom:thermostat-card
@@ -323,9 +374,18 @@ cards:
             fill_container: true
             multiline_secondary: true
             badge_icon: ''
-            icon_color: >-
-              {{ is_state("switch.smartbath_electric_drive_mixing_water","on") |
-              iif("green") }}
+            icon_color: >
+              {% set temp =
+              states('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature')
+              %}
+
+              {% if
+              is_state("switch.smartbath_electric_drive_mixing_water","on") %}
+                {% if temp == 'Комфорт' %} green
+                {% elif temp == 'Холоднее' %} blue
+                {% elif temp == 'Горячее' %} red
+                {% endif %}
+              {% endif %}
             badge_color: ''
             card_mod:
               style: |
@@ -359,6 +419,7 @@ cards:
                   --icon-symbol-size: 0.8em;
                 }
 
+
 ```
   
 </details>
@@ -389,6 +450,12 @@ cards:
 #Шаблоны https://www.home-assistant.io/docs/configuration/templating/
 #MQTT HVAC https://www.home-assistant.io/integrations/climate.mqtt/
 #MQTT Switch https://www.home-assistant.io/integrations/switch.mqtt/
+#Template Light https://www.home-assistant.io/integrations/light.template/
+#Lovelace Thermostat Card https://github.com/fineemb/lovelace-thermostat-card
+#Lovelace Mushroom https://github.com/piitaya/lovelace-mushroom
+#Lovelace Flex horseshoe card https://github.com/AmoebeLabs/flex-horseshoe-card
+#Lovelace Lovelace layout card https://github.com/thomasloven/lovelace-layout-card
+
 
 ################################ Сенсоры ################################
 sensor:
@@ -397,7 +464,7 @@ sensor:
   - platform: template
     sensors:
       smartbath_electric_drive_difference_between_current_and_target_water_temperature:
-        friendly_name: "Целевая температура"
+        friendly_name: "Сенсор: Целевая температура"
         icon_template: mdi:coolant-temperature
         value_template: >
             {% set current_temperature = states('sensor.smartbath_water_temperature') %}
@@ -408,15 +475,15 @@ sensor:
 #Вращение мотора
 #Объект: sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature
       smartbath_electric_drive_decrease_or_increase_in_water_temperature:
-        friendly_name: "Вращение мотора"
+        friendly_name: "Сенсор: Смешивание воды"
         icon_template: mdi:poker-chip
         value_template: >
             {% set current_temperature = states('sensor.smartbath_current_water_temperature') %}
             {% set target_temperature = state_attr('climate.smartbath_electric_drive_target_water_temperature','temperature') %}
             {% set sum = target_temperature|int(0)|round(0) - current_temperature|int(0)|round(0) %}
-            {% if sum == 0 %} Стоп
-            {% elif sum < 0 %} Влево
-            {% elif sum > 0 %} Вправо
+            {% if sum + 1 == 0 or sum - 1 == 0 or sum == 0 %} Комфорт
+            {% elif sum + 1 < 0 %} Холоднее
+            {% elif sum - 1 > 0 %} Горячее
             {% endif %}
 
 
@@ -427,7 +494,7 @@ mqtt:
   climate:
     - unique_id: climate smartbath electric drive target water temperature
       object_id: smartbath electric drive target water temperature
-      name: "Электропривод: Температура воды"
+      name: "Термостат: Температура воды"
       modes:
         - "off"
         - "auto"
@@ -448,7 +515,7 @@ mqtt:
   switch:
     - unique_id: switch smartbath electric drive mixing water
       object_id: smartbath electric drive mixing water
-      name: "Электропривод: Смешивание воды"
+      name: "Выключатель: Смешивание воды"
       command_topic: "custom_entities/bathroom/smartbath/mode/set"
       state_topic: "custom_entities/bathroom/smartbath/mode/set"
       payload_on: "auto"
@@ -459,7 +526,14 @@ mqtt:
 
 
 ################################ Вспомогательные элементы ################################
-#Целевая температура
+input_boolean:
+#Задержка включения электропривода
+#Объект: input_boolean.smartbath_electric_drive_delay_on_off
+  smartbath_electric_drive_delay_on_off:
+    name: "Задержка включения электропривода"
+    icon: mdi:camera-timer
+
+#Текущая температура воды
 #Объект: input_number.smartbath_electric_drive_target_water_temperature
 input_number:
   smartbath_electric_drive_target_water_temperature:
@@ -471,7 +545,7 @@ input_number:
     unit_of_measurement: °C
     icon: mdi:coolant-temperature
 
-#Целевая температура
+#Задержка включения сервопривода
 #Объект: input_number.smartbath_electric_drive_start_delay
   smartbath_electric_drive_start_delay:
     name: "Задержка включения сервопривода"
@@ -480,6 +554,83 @@ input_number:
     step: 1
     mode: box
     icon: mdi:camera-timer
+
+#Напор воды. История
+#Объект: input_number.smartbath_water_pressure_adjustment_history
+  smartbath_water_pressure_adjustment_history:
+    name: "Напор воды. История"
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    icon: mdi:water-pump
+
+#Напор воды. Выбор цвета h
+#Объект: input_number.smartbath_color_h_input
+  smartbath_color_h_input:
+    name: "Напор воды. Выбор цвета h"
+    min: 0
+    max: 1000
+    step: 1
+    mode: box
+    icon: mdi:palette
+
+#Напор воды. Выбор цвета h
+#Объект: input_number.smartbath_color_s_input
+  smartbath_color_s_input:
+    name: "Напор воды. Выбор цвета s"
+    min: 0
+    max: 1000
+    step: 1
+    mode: box
+    icon: mdi:palette
+
+
+################################ Template Light ################################
+#Умная ванна: Напор воды
+#Объект: light.smartbath_water_pressure_adjustment
+light:
+  - platform: template
+    lights:
+      smartbath_water_pressure_adjustment:
+        friendly_name: "Умная ванна: Напор воды"
+        icon_template: mdi:water-pump
+        level_template: "{{ states('number.smartbath_water_pressure_adjustment')|int*2.55 }}"
+        color_template: "({{states('input_number.smartbath_color_h_input') | int}}, {{states('input_number.smartbath_color_s_input') | int}})"
+        turn_on:
+          service: number.set_value
+          data:
+            value: "{{ states('input_number.smartbath_water_pressure_adjustment_history')|int }}"
+          target:
+            entity_id: number.smartbath_water_pressure_adjustment
+        turn_off:
+          - service: input_number.set_value
+            data:
+              value: "{{ states('number.smartbath_water_pressure_adjustment') }}"
+            target:
+              entity_id: input_number.smartbath_water_pressure_adjustment_history
+          - service: number.set_value
+            data:
+              value: 0
+            target:
+              entity_id: number.smartbath_water_pressure_adjustment
+        set_level:
+          service: number.set_value
+          data:
+            value: "{{ (brightness|float /2.55) | int }}"
+          target:
+            entity_id: number.smartbath_water_pressure_adjustment
+        set_color:
+          - service: input_number.set_value
+            data:
+              value: "{{ h }}"
+              entity_id: input_number.smartbath_color_h_input
+          - service: input_number.set_value
+            data:
+              value: "{{ s }}"
+              entity_id: input_number.smartbath_color_s_input
+
+
 ```
   
 </details>
