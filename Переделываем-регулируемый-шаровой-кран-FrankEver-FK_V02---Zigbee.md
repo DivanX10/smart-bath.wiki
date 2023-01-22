@@ -49,9 +49,182 @@
 </details>
 
 
+### Создаем прошивку в ESPHome
+
+Вид
+
+![image](https://user-images.githubusercontent.com/64090632/213915559-39f6c482-2a07-4f92-9208-6296d573ff8b.png)
+
+<details>
+  <summary>Кликните чтобы развернуть код</summary>
+```
+substitutions:
+  board_name: Smart Water Valve
+  node_name: smart-water-valve
+
+esphome:
+  name: ${node_name}
+  comment: WeMos D1 Mini Smart Water Valve
+
+esp8266:
+  board: d1_mini
+  framework:
+    version: recommended
+  restore_from_flash: true #Сохраняем предустановленные настройки. После перезагрузки настройки не сбрасываются
+
+#Сброс данных на флэш-накопитель для уменьшения износа флеш-накопителя
+preferences:
+  flash_write_interval: 1min
+
+#Учетные данные Wi-Fi для подключения платы к домашней сети
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: on
+
+#Если не будет связи с WiFi, то поднимется точка доступа
+  ap:
+    ssid: ESP Smart Water Valve
+    password: !secret ap_esp_password
+
+#Компонент captive portal в ESPHome является резервным механизмом на случай сбоя подключения к настроенному Wi-Fi.
+captive_portal:
+
+#Веб сервер
+web_server:
+  port: 80
+
+#Журналирование
+logger:
+  level: ERROR
+
+#OTA и API
+ota:
+  password: "esphome"
+api:
+  password: "esphome"
+
+#####################################################################################
+################################## Выключатель ######################################
+switch:
+- platform: gpio
+  pin: D6
+  id: id_close
+  name: "close"
+  icon: mdi:arrow-left-bold
+  restore_mode: DISABLED
+  internal: True #Скрыть - true \показать - false
+
+- platform: gpio
+  pin: D7
+  id: id_open
+  name: "open"
+  icon: mdi:arrow-right-bold
+  restore_mode: DISABLED
+  internal: True #Скрыть - true \показать - false
 
 
+#####################################################################################
+##################################### Шторы #########################################
+cover:
+  - platform: feedback
+    name: 'Valve threshold'
+    icon: mdi:water-pump
+    id: id_cover_threshold
+    open_action:
+      - switch.turn_off: id_close
+      - switch.turn_on: id_open
+    close_action:
+      - switch.turn_off: id_open
+      - switch.turn_on: id_close
+    stop_action:
+      - switch.turn_off: id_open
+      - switch.turn_off: id_close
+    open_duration: 10s
+    close_duration: 10s
+    has_built_in_endstop: true
 
+
+#####################################################################################
+################################## Сенсор ###########################################
+sensor:
+#Датчик сопротивления для замера сопротивления и определения баллона
+#Компонент Analog To Digital Sensor
+  - platform: adc
+    pin: A0
+    id: source_sensor
+    name: ${board_name} ADS
+    update_interval: 500ms
+  - platform: resistance
+    id: resistance_sensor
+    sensor: source_sensor
+    configuration: DOWNSTREAM
+    resistor: 10kOhm
+    reference_voltage: 3.3v
+    name: ${board_name} Resistance
+    filters:
+      - calibrate_linear:
+          - 6.0 -> 0.0
+          - 4330.0 -> 100.0
+      - lambda: |-
+          if (x < 0.0)
+            return 0;
+          if (x > 100.0)
+            return 100;
+          return x;
+    on_value:
+      - if:
+          condition:
+            - lambda: |-
+                return int(x) == 0;
+          then:
+            - switch.turn_off: id_close
+      - if:
+            condition:
+              - lambda: |-
+                  return int(x) == 100;
+            then:
+              - switch.turn_off: id_open
+
+#Сенсор уровня сигнала WiFi
+  - platform: wifi_signal
+    name: ${board_name} RSSI WiFi
+    icon: mdi:wifi
+    update_interval: 60s
+
+#Сенсор безотказной работы в секундах
+  - platform: uptime
+    name: ${board_name} Uptime sec
+    icon: mdi:clock-outline
+    id: uptime_sensor
+    internal: False #Скрыть - true \показать - false
+
+
+#####################################################################################
+####################################### Кнопка ######################################
+button:
+#Перезагрузка
+  - platform: restart
+    name: ${board_name} Restart
+    icon: mdi:restart
+            
+#####################################################################################
+################################### Текстовый сенсор ################################
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: ${board_name} IP
+
+
+#####################################################################################
+####################################### Время #######################################
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Europe/Moscow
+```
+
+</details>
 
 
 
