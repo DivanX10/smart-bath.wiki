@@ -12,6 +12,8 @@
 * [Подключаем сервопривод](https://github.com/DivanX10/smart-bath/wiki/Подключаем-сервопривод)
 * [Встраиваем сервопривод к сифону и добавляем сервопривод в ESPHome](https://github.com/DivanX10/smart-bath/wiki/Встраиваем-сервопривод-к-сифону-и-добавляем-сервопривод-в-ESPHome)
 * [Home Assistant: Панель управления, автоматизация и прочее](https://github.com/DivanX10/smart-bath/wiki/Home-Assistant:-Панель-управления,-автоматизация-и-прочее)
+* [Переделываем регулируемый шаровой кран FrankEver FK_V02 Zigbee](https://github.com/DivanX10/smart-bath/wiki/Home-Assistant:-Панель-управления,-автоматизация-и-прочее)
+
 
 
 
