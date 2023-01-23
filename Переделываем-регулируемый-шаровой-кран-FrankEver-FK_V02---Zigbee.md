@@ -52,7 +52,7 @@
 
 ### Схема подключения
 
-![image](https://user-images.githubusercontent.com/64090632/213917675-c56eeb34-13ce-4f45-bd12-dea5e15880bd.png)
+![image](https://user-images.githubusercontent.com/64090632/214162145-e082fc8a-2cf5-4c57-af5c-a0215c390c80.png)
 
 
 ### Как это работает?
