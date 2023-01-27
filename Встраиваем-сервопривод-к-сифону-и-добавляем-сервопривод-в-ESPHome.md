@@ -15,10 +15,9 @@
 
 ***
 
-Прячем сервомотор MG945 и esp8266 в распределительную коробку. На фото коробка распределительная TUNDRA 80х80х50 мм, IP54.
+Распечатываем на принтере корпус для сервопривода и надеваем на сифон. Модель скачиваем [здесь](https://www.thingiverse.com/thing:5816447)
 
-![image](https://user-images.githubusercontent.com/64090632/197411762-c1db57e3-6c4d-40b6-8203-756b7ebdad6d.png)
-
+![image](https://user-images.githubusercontent.com/64090632/215185893-9d0990bb-db54-4887-88b8-763851323e2b.jpg)
 
 ***
 
@@ -62,13 +61,25 @@ output:
 
 
 ```
-esphome:
-  name: servo_smartbath
+substitutions:
+  board_name: servo_smartbath
+  node_name: servo_smartbath
 
-esp32:
-  board: esp32dev
+esphome:
+  name: ${node_name}
+  comment: D1 Mini Servo Smartbath
+
+esp8266:
+  board: d1_mini
   framework:
-    type: arduino
+    version: recommended
+  restore_from_flash: true #Сохраняем предустановленные настройки. После перезагрузки настройки не сбрасываются
+
+
+#Сброс данных на флэш-накопитель для уменьшения износа флеш-накопителя
+preferences:
+  flash_write_interval: 1min
+
 
 #Учетные данные Wi-Fi для подключения платы к домашней сети
 wifi:
@@ -87,11 +98,6 @@ web_server:
 
 #Журналирование
 logger:
-
-
-#Сброс данных на флэш-накопитель для уменьшения износа флеш-накопителя
-preferences:
-  flash_write_interval: 1min
 
 
 #OTA и API
@@ -113,16 +119,16 @@ api:
 
 #Платформа вывода
 output:
-  - platform: ledc #Читаем выше примечание про платформу:ledc или esp8266_pwm
+  - platform: esp8266_pwm
     id: pwm_output
-    pin: 13
+    pin: D6
     frequency: 50 Hz
 
 #Переменные конфигурации: выход (обязательно, идентификатор): идентификатор выходного компонента, который будет использоваться для данного сервопривода
 servo:
   - id: servo_control
     output: pwm_output
-    auto_detach_time: 0s
+    auto_detach_time: 1s
     transition_length: 5s
 
 #Сенсоры
@@ -153,27 +159,28 @@ switch:
     id: servo_control_switch
     name: servo start/end
     icon: mdi:bathtub
-    restore_state: true
+    restore_state: false
     turn_on_action:
-      - switch.template.publish:
-         id: servo_control_switch
-         state: true
       - sensor.template.publish:
           id: servo_sensor
           state: !lambda 'return id(servo_start).state;'
+      - switch.template.publish:
+         id: servo_control_switch
+         state: true
       - servo.write:
          id: servo_control
          level: !lambda 'return (id(servo_start).state/100);'
     turn_off_action:
-      - switch.template.publish:
-         id: servo_control_switch
-         state: false
       - sensor.template.publish:
           id: servo_sensor
           state: !lambda 'return id(servo_stop).state;'
+      - switch.template.publish:
+         id: servo_control_switch
+         state: false
       - servo.write:
          id: servo_control
          level: !lambda 'return (id(servo_stop).state/100);'
+
 
 #Скрипт script_servo
 script:
@@ -237,6 +244,7 @@ number:
     step: 1
     optimistic: true
     restore_value: true
+
 
 
 ```
