@@ -14,6 +14,9 @@
 * [Переделываем регулируемый шаровой кран FrankEver FK_V02 Zigbee](https://github.com/DivanX10/smart-bath/wiki/Переделываем-регулируемый-шаровой-кран-FrankEver-FK_V02---Zigbee)
 * [Home Assistant: Панель управления, автоматизация и прочее](https://github.com/DivanX10/smart-bath/wiki/Home-Assistant:-Панель-управления,-автоматизация-и-прочее)
 * [Блок управления ванной](https://github.com/DivanX10/smart-bath/wiki/Блок-управления-ванной)
+* [Как 8 канальное реле подключить к Homed Zigbee?](https://github.com/DivanX10/smart-bath/wiki/Как-реле-подключить-к-Homed-Zigbee%3F)
+
+
 
 
 
