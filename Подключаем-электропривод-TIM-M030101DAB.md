@@ -36,8 +36,8 @@
 <details>
   <summary>Заливаем собранную прошивку в реле</summary>
 
-* Скачать драйвер для программатора SmartRF04EB можно [здесь](https://github.com/DivanX10/smart-bath/blob/main/files/SmartRF04EB%20Driver.7z)  
-* Скачать программу для перепрошивки реле можно [здесь](https://github.com/DivanX10/smart-bath/blob/main/files/Setup_SmartRF_Flash_Programmer-1.12.8.7z)
+* Скачать драйвер для программатора SmartRF04EB можно [здесь](https://github.com/DivanX10/smart-bath/raw/main/distributiv/SmartRF04EB%20Driver.7z)  
+* Скачать программу для перепрошивки реле можно [здесь](https://github.com/DivanX10/smart-bath/raw/main/distributiv/Setup_SmartRF_Flash_Programmer-1.12.8.7z)
 * Как собирать и заливать прошивку можете посмотреть на канале [Alex Kvazis - технологии умного дома](https://youtu.be/ytuvblyAoo0)
 
 **1)** Если подключаете программатор SmartRF04EB к компьютеру первый раз, то нужно установить драйвер и в диспетчере устройств будет отображаться SmartRF04EB
