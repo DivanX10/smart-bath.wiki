@@ -3,7 +3,7 @@
 ## Внешний вид панели управление умной ванной
 
 ![image](https://user-images.githubusercontent.com/64090632/216822593-7d558c8c-821e-493b-bdc7-114f00984648.png)
-![image](https://user-images.githubusercontent.com/64090632/216819692-f9567986-587b-494f-a0e8-7bc26df382b8.png)
+![image](https://user-images.githubusercontent.com/64090632/216823036-81c7c851-4f8f-468c-a44f-c41bbf425e01.png)
 
 
 > Создаем любую карточку и переключаем карточку в текстовый редактор, далее копируем код. Кто не знает как это сделать, читаем "Пошагово как создать карточку в Lovelace и добавить код для панели управления" или пропускаем этот шаг
@@ -37,353 +37,350 @@
 
 
 <details>
-  <summary>Код панели управления</summary>
+  <summary>Код lovelace: Панель управления</summary>
   
 
 ```
-type: horizontal-stack
+type: vertical-stack
 cards:
-  - type: vertical-stack
+  - square: false
+    columns: 2
+    type: grid
     cards:
-      - square: false
-        columns: 2
-        type: grid
-        cards:
-          - type: custom:flex-horseshoe-card
-            entities:
-              - entity: sensor.smartbath_current_water_temperature
-                attribute: temperature
-                decimals: 1
-                unit: °C
-                area: Текущая °C воды
-            show:
-              horseshoe_style: lineargradient
-            layout:
-              states:
-                - id: 0
-                  entity_index: 0
-                  xpos: 50
-                  ypos: 60
-                  styles:
-                    - font-size: 4.5em;
-              areas:
-                - id: 0
-                  entity_index: 0
-                  xpos: 50
-                  ypos: 35
-                  styles:
-                    - font-size: 1em;
-                    - opacity: 0.8;
-            horseshoe_scale:
-              min: -10
-              max: 40
-            color_stops:
-              '10': red
-              '18': blue
-          - type: custom:flex-horseshoe-card
-            entities:
-              - entity: >-
-                  sensor.smartbath_electric_drive_difference_between_current_and_target_water_temperature
-                attribute: temperature
-                decimals: 1
-                unit: °C
-                area: Целевая °C воды
-            show:
-              horseshoe_style: lineargradient
-            layout:
-              states:
-                - id: 0
-                  entity_index: 0
-                  xpos: 50
-                  ypos: 60
-                  styles:
-                    - font-size: 4.5em;
-              areas:
-                - id: 0
-                  entity_index: 0
-                  xpos: 50
-                  ypos: 35
-                  styles:
-                    - font-size: 1em;
-                    - opacity: 0.8;
-            horseshoe_scale:
-              min: -10
-              max: 40
-            color_stops:
-              '10': red
-              '18': blue
-      - square: false
-        columns: 3
-        type: grid
-        cards:
-          - type: custom:mushroom-template-card
-            primary: Уровень воды 1
-            secondary: ''
-            icon: >-
-              {{ is_state("binary_sensor.smartbath_water_level_1","on") |
-              iif("mdi:waves", "mdi:wave") }}
-            multiline_secondary: true
-            fill_container: true
-            hold_action:
-              action: none
-            double_tap_action:
-              action: none
-            icon_color: >-
-              {{ is_state("binary_sensor.smartbath_water_level_1","on") |
-              iif("red", "green") }}
-            layout: vertical
-            tap_action:
-              action: more-info
-            entity: binary_sensor.smartbath_water_level_1
-            card_mod:
-              style: |
-                ha-card {
-                  --icon-size: 50px;
-                  --icon-symbol-size: 0.7em;
-                }
-          - type: custom:mushroom-template-card
-            primary: Уровень воды 2
-            secondary: ''
-            icon: >-
-              {{ is_state("binary_sensor.smartbath_water_level_2","on") |
-              iif("mdi:waves", "mdi:wave") }}
-            layout: vertical
-            multiline_secondary: true
-            fill_container: true
-            hold_action:
-              action: none
-            double_tap_action:
-              action: none
-            icon_color: >-
-              {{ is_state("binary_sensor.smartbath_water_level_2","on") |
-              iif("red", "green") }}
-            entity: binary_sensor.smartbath_water_level_2
-            tap_action:
-              action: more-info
-            card_mod:
-              style: |
-                ha-card {
-                  --icon-size: 50px;
-                  --icon-symbol-size: 0.7em;
-                }
-          - hours_to_show: 24
-            graph: none
-            type: sensor
-            detail: 1
-            entity: number.smartbath_water_meter_1
-            icon: mdi:counter
-            name: Водосчетчик
+      - type: custom:flex-horseshoe-card
+        entities:
+          - entity: sensor.smartbath_current_water_temperature
+            attribute: temperature
+            decimals: 1
+            unit: °C
+            area: Текущая °C
+          - entity: sensor.smartbath_water_meter_1
+            decimals: 0
             unit: L
-          - type: custom:mushroom-template-card
-            primary: Человек в ванне
-            secondary: ''
-            icon: >-
-              {{ is_state("binary_sensor.smartbath_occupancy","on") |
-              iif("mdi:motion-sensor", "mdi:motion-sensor-off") }}
-            layout: vertical
-            multiline_secondary: true
-            fill_container: true
-            hold_action:
-              action: none
-            double_tap_action:
-              action: none
-            icon_color: >-
-              {{ is_state("binary_sensor.smartbath_occupancy","on") | iif("red",
-              "green") }}
-            entity: binary_sensor.smartbath_occupancy
-            tap_action:
-              action: more-info
-            card_mod:
-              style: |
-                ha-card {
-                  --icon-size: 50px;
-                  --icon-symbol-size: 0.7em;
-                }
-          - type: custom:mushroom-template-card
-            primary: >-
-              {% if
-              is_state("input_boolean.smartbath_electric_drive_delay_on_off",
-              "on") %}
-
-              Задержка
-
-              {% else %}
-
-              Без задержки
-
-              {% endif %}
-            secondary: >-
-              {% if
-              is_state("input_boolean.smartbath_electric_drive_delay_on_off",
-              "on") %}
-
-              {{ states('input_number.smartbath_electric_drive_start_delay') }}
-              сек
-
-              {% else %}
-
-              {% endif %}
-            icon: mdi:camera-timer
-            multiline_secondary: true
-            fill_container: true
-            hold_action:
-              action: none
-            double_tap_action:
-              action: call-service
-              service: input_boolean.toggle
-              data: {}
-              target:
-                entity_id: input_boolean.smartbath_electric_drive_delay_on_off
-            icon_color: >-
-              {{
-              is_state("input_boolean.smartbath_electric_drive_delay_on_off","on")
-              | iif("green", "red") }}
-            entity: input_number.smartbath_electric_drive_start_delay
-            tap_action:
-              action: more-info
-            layout: vertical
-            card_mod:
-              style: |
-                ha-card {
-                  --icon-size: 50px;
-                  --icon-symbol-size: 0.7em;
-                }
-          - type: custom:mushroom-template-card
-            primary: |-
-              {% if is_state("switch.servo_start_end", "on") %}
-              Клапан открыт
-              {% else %}
-              Клапан закрыт
-              {% endif %}
-            secondary: 'Позиция: {{ states(''sensor.servo_sensor_position'')}}'
-            icon: mdi:bathtub
-            layout: vertical
-            entity: switch.servo_start_end
-            multiline_secondary: true
-            fill_container: true
-            hold_action:
-              action: more-info
-            double_tap_action:
-              action: none
-            icon_color: >-
-              {{ is_state("switch.servo_start_end","on") | iif("green", "red")
-              }}
-            card_mod:
-              style: |
-                ha-card {
-                  --icon-size: 50px;
-                  --icon-symbol-size: 0.7em;
-                }
-      - type: custom:mushroom-light-card
-        entity: light.smartbath_water_pressure_adjustment
-        show_brightness_control: true
-        show_color_control: true
-        collapsible_controls: false
-        primary_info: name
-        name: Подача воды
-        use_light_color: true
-        show_color_temp_control: true
-        secondary_info: state
-        fill_container: false
-        icon_type: icon
-  - type: vertical-stack
+            area: Водосчетчик
+            icon: mdi:counter
+        show:
+          horseshoe_style: colorstopgradient
+        layout:
+          hlines:
+            - id: 0
+              xpos: 50
+              ypos: 52
+              length: 50
+              styles:
+                - stroke: var(--primary-text-color);
+                - stroke-width: 5;
+                - stroke-linecap: round;
+                - opacity: 0.7;
+          states:
+            - id: 0
+              entity_index: 0
+              xpos: 50
+              ypos: 45
+              styles:
+                - font-size: 2em;
+            - id: 1
+              entity_index: 1
+              xpos: 40
+              ypos: 67
+              styles:
+                - text-anchor: start;
+                - font-size: 2em;
+          icons:
+            - id: 1
+              entity_index: 1
+              xpos: 37
+              ypos: 65
+              align: end
+              size: 1.5
+          areas:
+            - id: 0
+              entity_index: 0
+              xpos: 50
+              ypos: 30
+              styles:
+                - font-size: 0.9em;
+                - opacity: 0.8;
+        horseshoe_scale:
+          min: 0
+          max: 60
+        color_stops:
+          '20': '#0000FF'
+          '35': '#7FFFD4'
+          '40': '#00FF00'
+          '45': '#FF8C00'
+          '50': '#FF0000'
+      - type: custom:flex-horseshoe-card
+        entities:
+          - entity: >-
+              sensor.smartbath_electric_drive_difference_between_current_and_target_water_temperature
+            attribute: temperature
+            decimals: 1
+            unit: °C
+            area: Целевая °C
+        show:
+          horseshoe_style: colorstopgradient
+        layout:
+          states:
+            - id: 0
+              entity_index: 0
+              xpos: 50
+              ypos: 60
+              styles:
+                - font-size: 4.5em;
+          areas:
+            - id: 0
+              entity_index: 0
+              xpos: 50
+              ypos: 35
+              styles:
+                - font-size: 1em;
+                - opacity: 0.8;
+        horseshoe_scale:
+          min: 0
+          max: 60
+        color_stops:
+          '20': '#0000FF'
+          '35': '#7FFFD4'
+          '40': '#00FF00'
+          '45': '#FF8C00'
+          '50': '#FF0000'
+  - square: false
+    columns: 3
+    type: grid
     cards:
-      - type: custom:thermostat-card
-        entity: climate.smartbath_electric_drive_target_water_temperature
-        step: 1
-        pending: 2
-        title: ''
-      - square: true
-        columns: 3
-        type: grid
-        cards:
-          - type: custom:mushroom-template-card
-            primary: Холоднее
-            secondary: ''
-            icon: mdi:arrow-left-bold
-            layout: vertical
-            fill_container: true
-            multiline_secondary: true
-            badge_icon: ''
-            icon_color: >-
-              {{ is_state("switch.smartbath_electric_drive_left","on") |
-              iif("blue") }}
-            badge_color: ''
-            entity: switch.smartbath_electric_drive_left
-            hold_action:
-              action: more-info
-            double_tap_action:
-              action: none
-            tap_action:
-              action: toggle
-            card_mod:
-              style: |
-                ha-card {
-                  --icon-size: 60px;
-                  --icon-symbol-size: 0.8em;
-                }
-          - type: custom:mushroom-template-card
-            primary: Авто
-            secondary: >-
-              {{
-              states('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature')
-              }}
-            icon: mdi:coolant-temperature
-            layout: vertical
-            entity: switch.smartbath_electric_drive_mixing_water
-            fill_container: true
-            multiline_secondary: true
-            badge_icon: ''
-            icon_color: >
-              {% set temp =
-              states('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature')
-              %}
+      - type: custom:mushroom-template-card
+        primary: Уровень воды 1
+        secondary: ''
+        icon: >-
+          {{ is_state("binary_sensor.smartbath_water_level_1","on") |
+          iif("mdi:waves", "mdi:wave") }}
+        multiline_secondary: true
+        fill_container: true
+        hold_action:
+          action: none
+        double_tap_action:
+          action: none
+        icon_color: >-
+          {{ is_state("binary_sensor.smartbath_water_level_1","on") | iif("red",
+          "green") }}
+        layout: vertical
+        tap_action:
+          action: more-info
+        entity: binary_sensor.smartbath_water_level_1
+        card_mod:
+          style: |
+            ha-card {
+              --icon-size: 50px;
+              --icon-symbol-size: 0.7em;
+            }
+      - type: custom:mushroom-template-card
+        primary: Уровень воды 2
+        secondary: ''
+        icon: >-
+          {{ is_state("binary_sensor.smartbath_water_level_2","on") |
+          iif("mdi:waves", "mdi:wave") }}
+        layout: vertical
+        multiline_secondary: true
+        fill_container: true
+        hold_action:
+          action: none
+        double_tap_action:
+          action: none
+        icon_color: >-
+          {{ is_state("binary_sensor.smartbath_water_level_2","on") | iif("red",
+          "green") }}
+        entity: binary_sensor.smartbath_water_level_2
+        tap_action:
+          action: more-info
+        card_mod:
+          style: |
+            ha-card {
+              --icon-size: 50px;
+              --icon-symbol-size: 0.7em;
+            }
+      - type: custom:mushroom-template-card
+        primary: Человек в ванне
+        secondary: ''
+        icon: >-
+          {{ is_state("binary_sensor.smartbath_occupancy","on") |
+          iif("mdi:motion-sensor", "mdi:motion-sensor-off") }}
+        layout: vertical
+        multiline_secondary: true
+        fill_container: true
+        hold_action:
+          action: none
+        double_tap_action:
+          action: none
+        icon_color: >-
+          {{ is_state("binary_sensor.smartbath_occupancy","on") | iif("red",
+          "green") }}
+        entity: binary_sensor.smartbath_occupancy
+        tap_action:
+          action: more-info
+        card_mod:
+          style: |
+            ha-card {
+              --icon-size: 50px;
+              --icon-symbol-size: 0.7em;
+            }
+      - type: custom:mushroom-template-card
+        primary: >-
+          {% if is_state("input_boolean.smartbath_electric_drive_delay_on_off",
+          "on") %}
 
-              {% if
-              is_state("switch.smartbath_electric_drive_mixing_water","on") %}
-                {% if temp == 'Комфорт' %} green
-                {% elif temp == 'Холоднее' %} blue
-                {% elif temp == 'Горячее' %} red
-                {% endif %}
-              {% endif %}
-            badge_color: ''
-            card_mod:
-              style: |
-                ha-card {
-                  --icon-size: 60px;
-                  --icon-symbol-size: 0.8em;
-                }
-          - type: custom:mushroom-template-card
-            primary: Горячее
-            secondary: ''
-            icon: mdi:arrow-right-bold
-            layout: vertical
-            fill_container: true
-            multiline_secondary: true
-            badge_icon: ''
-            icon_color: >-
-              {{ is_state("switch.smartbath_electric_drive_right","on") |
-              iif("red") }}
-            badge_color: ''
-            entity: switch.smartbath_electric_drive_right
-            double_tap_action:
-              action: none
-            tap_action:
-              action: toggle
-            hold_action:
-              action: more-info
-            card_mod:
-              style: |
-                ha-card {
-                  --icon-size: 60px;
-                  --icon-symbol-size: 0.8em;
-                }
+          Задержка
+
+          {% else %}
+
+          Без задержки
+
+          {% endif %}
+        secondary: >-
+          {% if is_state("input_boolean.smartbath_electric_drive_delay_on_off",
+          "on") %}
+
+          {{ states('input_number.smartbath_electric_drive_start_delay') }} сек
+
+          {% else %}
+
+          {% endif %}
+        icon: mdi:camera-timer
+        multiline_secondary: true
+        fill_container: true
+        hold_action:
+          action: none
+        double_tap_action:
+          action: call-service
+          service: input_boolean.toggle
+          data: {}
+          target:
+            entity_id: input_boolean.smartbath_electric_drive_delay_on_off
+        icon_color: >-
+          {{
+          is_state("input_boolean.smartbath_electric_drive_delay_on_off","on") |
+          iif("green", "red") }}
+        entity: input_number.smartbath_electric_drive_start_delay
+        tap_action:
+          action: more-info
+        layout: vertical
+        card_mod:
+          style: |
+            ha-card {
+              --icon-size: 50px;
+              --icon-symbol-size: 0.7em;
+            }
+      - type: custom:mushroom-template-card
+        primary: |-
+          {% if is_state("switch.servo_start_end", "on") %}
+          Клапан открыт
+          {% else %}
+          Клапан закрыт
+          {% endif %}
+        secondary: 'Позиция: {{ states(''sensor.servo_sensor_position'')}}'
+        icon: mdi:bathtub
+        layout: vertical
+        entity: switch.servo_start_end
+        multiline_secondary: true
+        fill_container: true
+        hold_action:
+          action: more-info
+        double_tap_action:
+          action: none
+        icon_color: '{{ is_state("switch.servo_start_end","on") | iif("green", "red") }}'
+        card_mod:
+          style: |
+            ha-card {
+              --icon-size: 50px;
+              --icon-symbol-size: 0.7em;
+            }
+      - type: custom:mushroom-template-card
+        primary: Профиль
+        secondary: >-
+          {% set number =
+          states("input_select.smartbath_profile_selection")|regex_findall(find='1|2|3|4|5|6',
+          ignorecase=False)|join('') %}
+
+          {% if not
+          is_state("input_select.smartbath_profile_selection","Выключено") %}
+
+          {{ states("input_text.smartbath_profile_"~number~"_profile_name")}}
+
+          {% else %} 
+
+          Выключено
+
+          {% endif %}
+        icon: >-
+          {{ is_state("input_select.smartbath_profile_selection","Выключено")
+          |iif("mdi:account-cancel", "mdi:account") }}
+        icon_color: >-
+          {{ is_state("input_select.smartbath_profile_selection","Выключено") |
+          iif("red", "green") }}
+        layout: vertical
+        fill_container: true
+        multiline_secondary: true
+        entity: input_select.smartbath_profile_selection
+        tap_action:
+          action: more-info
+        hold_action:
+          action: none
+        double_tap_action:
+          action: none
 
 
 ```
   
 </details>
 
+<details>
+  <summary>Код lovelace: Профили</summary>
+  
+
+```
+type: entities
+entities:
+  - entity: input_text.smartbath_profile_1_profile_name
+    name: Имя пользователя
+  - entity: input_select.smartbath_profile_1_taking_a_bath_or_a_shower
+    name: Прием ванны
+  - entity: input_number.smartbath_profile_1_water_temperature
+    name: Температура воды
+  - entity: >-
+      input_boolean.smartbath_profile_1_should_i_close_the_curtains_during_the_shower
+    name: Закрывать ли шторы во время душа?
+  - entity: input_boolean.smartbath_profile_1_automatic_bath_washing
+    name: Автоматическая мойка ванны
+  - type: custom:fold-entity-row
+    head:
+      entity: input_boolean.smartbath_profile_1_do_we_go_to_the_bath_without_water
+      name: Разверни, если будем купаться в ванне
+      type: custom:multiple-entity-row
+      show_state: false
+      state_header: Статус
+    entities:
+      - entity: input_number.smartbath_profile_1_water_pressure
+        name: Напор воды
+      - entity: input_boolean.smartbath_profile_1_do_we_go_to_the_bath_without_water
+        name: Ложимся в ванну без воды?
+      - entity: input_boolean.smartbath_profile_1_soapsuds
+        name: Добавить ли пену?
+      - entity: input_boolean.smartbath_profile_1_water_illumination
+        name: Подсветка
+      - entity: input_boolean.smartbath_profile_1_selective_backlight_color
+        name: Выборочный цвет подсветки
+      - entity: >-
+          input_boolean.smartbath_profile_1_change_backlight_color_every_n_seconds
+        name: Менять цвет подсветки каждые N секунд
+      - entity: >-
+          input_boolean.smartbath_profile_1_should_i_drain_the_water_during_the_shower
+        name: Сливать ли воду во время душа?
+title: Профиль 1
+
+
+```
+  
+</details>
 
 ## Lovelace
 Необходимо скачать и установить интеграции:
@@ -502,7 +499,7 @@ sensor.smartbath_water_valve_timer:
   icon: mdi:timer
 
 ```
-
+</details>
 
 ## Сенсоры и вспомогательные элементы
 
@@ -702,5 +699,815 @@ light:
 </details>
 
 
+## Автоматизация
+
+> Создаем автоматизации через веб интерфейс. Создать новую автоматизацию, справа вверху нажать на 3 точки, выбрать текстовый редактор, копируем код ниже, вставляем и сохраняем, у вас будут создавать автоматизации. Ничего не меняем. Там все привязано к сенсорам и выключателям
 
 
+<details>
+  <summary>Автоматизация №1: Умная ванна: Смешивание воды. Синхронное управление</summary>
+  
+
+```
+alias: "Умная ванна: Смешивание воды. Синхронное управление"
+description: >-
+  Синхронное включение и выключение режима авто между выключателем и
+  термостатом 
+trigger:
+  - platform: state
+    entity_id:
+      - switch.smartbath_electric_drive_mixing_water
+    alias: Смешивание воды включено
+    from: "off"
+    to: "on"
+    id: Смешивание воды включено
+  - platform: state
+    entity_id:
+      - switch.smartbath_electric_drive_mixing_water
+    alias: Смешивание воды выключено
+    from: "on"
+    to: "off"
+    id: Смешивание воды выключено
+condition: []
+action:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: Смешивание воды включено
+            alias: Смешивание воды включено
+        sequence:
+          - service: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id: climate.smartbath_electric_drive_target_water_temperature
+      - conditions:
+          - condition: trigger
+            id: Смешивание воды выключено
+            alias: Смешивание воды выключено
+        sequence:
+          - service: climate.set_hvac_mode
+            data:
+              hvac_mode: "off"
+            target:
+              entity_id: climate.smartbath_electric_drive_target_water_temperature
+mode: single
+
+
+```
+  
+</details>
+
+<details>
+  <summary>Автоматизация №2: Умная ванна: Передача текущей температуры воды в mqtt climate</summary>
+  
+```
+alias: "Умная ванна: Передача текущей температуры воды в mqtt climate"
+description: ""
+trigger:
+  - platform: state
+    entity_id:
+      - sensor.smartbath_current_water_temperature
+    alias: Текущая температура воды
+condition: []
+action:
+  - service: mqtt.publish
+    data:
+      topic: custom_entities/bathroom/smartbath/temperature/current
+      payload_template: "{{ states('sensor.smartbath_current_water_temperature') }}"
+      qos: "0"
+      retain: true
+mode: single
+
+```
+
+  
+</details>
+
+<details>
+  <summary>Автоматизация №3: Умная ванна: Смешивание воды без таймера. Холоднее</summary>
+  
+```
+alias: "Умная ванна: Смешивание воды без таймера. Холоднее"
+description: >-
+  Смешивание воды делается с помощью трехходового клапана с электроприводом.
+  Если включено смешивание воды и текущая температура воды будет ниже или выше
+  установленной, то будет запущено смешивание воды. Смешивание воды работает без
+  таймера
+trigger:
+  - platform: state
+    entity_id:
+      - switch.smartbath_electric_drive_mixing_water
+    alias: "Выключатель: Смешивание воды. Авто"
+    id: "Выключатель: Смешивание воды. Авто"
+    from: "off"
+    to: "on"
+  - platform: state
+    entity_id:
+      - climate.smartbath_electric_drive_target_water_temperature
+    from: "off"
+    to: auto
+    alias: "Климат: Смешивание воды. Авто"
+    id: "Климат: Смешивание воды. Авто"
+  - platform: state
+    entity_id:
+      - >-
+        sensor.smartbath_electric_drive_difference_between_current_and_target_water_temperature
+    alias: "Сенсор: Целевая температура"
+  - platform: state
+    entity_id:
+      - >-
+        sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature
+    alias: "Сенсор: Вращение мотора"
+  - platform: state
+    entity_id:
+      - input_boolean.smartbath_electric_drive_delay_on_off
+    alias: Задержка включения сервопривода выключена
+    from: "on"
+    to: "off"
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 2
+condition:
+  - condition: template
+    value_template: >-
+      {{
+      is_state('climate.smartbath_electric_drive_target_water_temperature','auto')
+      }}
+    alias: Авто смешивание воды включено
+  - condition: template
+    alias: Задержка включения сервопривода выключена
+    value_template: >-
+      {{ is_state('input_boolean.smartbath_electric_drive_delay_on_off', 'off')
+      }}
+action:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{
+              is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature',
+              'Холоднее') }}
+            alias: Увеличить подачу холодной воды
+        sequence:
+          - service: switch.turn_off
+            data: {}
+            target:
+              entity_id:
+                - switch.smartbath_electric_drive_right
+            alias: Выключить вращение мотора вправо
+          - delay:
+              hours: 0
+              minutes: 0
+              seconds: 1
+              milliseconds: 0
+            alias: Задержка 1 секунда
+          - service: switch.turn_on
+            data: {}
+            alias: Включить вращение мотора влево
+            target:
+              entity_id: switch.smartbath_electric_drive_left
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{
+              is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature',
+              'Комфорт') }}
+            alias: Комфортная температура воды
+        sequence:
+          - service: switch.turn_off
+            data: {}
+            target:
+              entity_id: switch.smartbath_electric_drive_left
+            alias: Выключить вращение мотора влево
+mode: restart
+
+
+```
+  
+</details>
+
+<details>
+  <summary>Автоматизация №4: Умная ванна: Смешивание воды без таймера. Горячее</summary>
+  
+```
+alias: "Умная ванна: Смешивание воды без таймера. Горячее"
+description: >-
+  Смешивание воды делается с помощью трехходового клапана с электроприводом.
+  Если включено смешивание воды и текущая температура воды будет ниже или выше
+  установленной, то будет запущено смешивание воды. Смешивание воды работает без
+  таймера
+trigger:
+  - platform: state
+    entity_id:
+      - switch.smartbath_electric_drive_mixing_water
+    alias: "Выключатель: Смешивание воды. Авто"
+    id: "Выключатель: Смешивание воды. Авто"
+    from: "off"
+    to: "on"
+  - platform: state
+    entity_id:
+      - climate.smartbath_electric_drive_target_water_temperature
+    from: "off"
+    to: auto
+    alias: "Климат: Смешивание воды. Авто"
+    id: "Климат: Смешивание воды. Авто"
+  - platform: state
+    entity_id:
+      - >-
+        sensor.smartbath_electric_drive_difference_between_current_and_target_water_temperature
+    alias: "Сенсор: Целевая температура"
+  - platform: state
+    entity_id:
+      - >-
+        sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature
+    alias: "Сенсор: Вращение мотора"
+  - platform: state
+    entity_id:
+      - input_boolean.smartbath_electric_drive_delay_on_off
+    alias: Задержка включения сервопривода выключена
+    from: "on"
+    to: "off"
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 2
+condition:
+  - condition: template
+    value_template: >-
+      {{
+      is_state('climate.smartbath_electric_drive_target_water_temperature','auto')
+      }}
+    alias: Авто смешивание воды включено
+  - condition: template
+    alias: Задержка включения сервопривода выключена
+    value_template: >-
+      {{ is_state('input_boolean.smartbath_electric_drive_delay_on_off', 'off')
+      }}
+action:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{
+              is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature',
+              'Горячее') }}
+            alias: Увеличить подачу горячей воды
+        sequence:
+          - service: switch.turn_off
+            data: {}
+            target:
+              entity_id: switch.smartbath_electric_drive_left
+            alias: Выключить вращение мотора влево
+          - delay:
+              hours: 0
+              minutes: 0
+              seconds: 1
+              milliseconds: 0
+            alias: Задержка 1 секунда
+          - service: switch.turn_on
+            data: {}
+            target:
+              entity_id:
+                - switch.smartbath_electric_drive_right
+            alias: Включить вращение мотора вправо
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{
+              is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature',
+              'Комфорт') }}
+            alias: Комфортная температура воды
+        sequence:
+          - service: switch.turn_off
+            data: {}
+            target:
+              entity_id: switch.smartbath_electric_drive_right
+            alias: Выключить вращение мотора вправо
+mode: restart
+
+
+```
+  
+</details>
+
+<details>
+  <summary>Автоматизация №5: Умная ванна: Смешивание воды с таймером. Холоднее </summary>
+  
+```
+alias: "Умная ванна: Смешивание воды с таймером. Холоднее"
+description: >-
+  Смешивание воды делается с помощью трехходового клапана с электроприводом.
+  Если включено смешивание воды и текущая температура воды будет ниже или выше
+  установленной, то будет запущено смешивание воды.
+trigger:
+  - platform: state
+    entity_id:
+      - switch.smartbath_electric_drive_mixing_water
+    alias: "Выключатель: Смешивание воды"
+  - platform: state
+    entity_id:
+      - climate.smartbath_electric_drive_target_water_temperature
+    from: "off"
+    to: auto
+    alias: "Термостат: Температура воды"
+  - platform: state
+    entity_id:
+      - >-
+        sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature
+    from: Стоп
+    alias: "Сенсор: Смешивание воды"
+  - platform: state
+    entity_id:
+      - >-
+        sensor.smartbath_electric_drive_difference_between_current_and_target_water_temperature
+    alias: "Сенсор: Целевая температура"
+  - platform: state
+    entity_id:
+      - input_boolean.smartbath_electric_drive_delay_on_off
+    alias: Задержка включения электропривода
+condition:
+  - condition: template
+    value_template: >-
+      {{
+      is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Холоднее')
+      }}
+    alias: Увеличить подачу холодной воды
+  - condition: template
+    value_template: >-
+      {{
+      is_state('climate.smartbath_electric_drive_target_water_temperature','auto')
+      }}
+    alias: Авто смешивание воды включено
+  - condition: template
+    value_template: >-
+      {{ is_state('input_boolean.smartbath_electric_drive_delay_on_off', 'on')
+      }}
+    alias: Задержка включения электропривода включена
+action:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ is_state('input_boolean.smartbath_electric_drive_delay_on_off',
+              'on') }}
+            alias: Задержка включения электропривода включена
+        sequence:
+          - repeat:
+              until:
+                - condition: or
+                  conditions:
+                    - condition: template
+                      alias: >-
+                        Вращение клапана до тех пор, пока не будет достигнута
+                        комфортная температура воды
+                      value_template: >-
+                        {{
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Комфорт')
+                        }}
+                    - condition: template
+                      alias: Задержка включения электропривода выключена
+                      value_template: >-
+                        {{
+                        is_state('input_boolean.smartbath_electric_drive_delay_on_off',
+                        'off') }}
+                  alias: Условие или
+              sequence:
+                - if:
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Холоднее')
+                        }}
+                      alias: Увеличивается подача холодной воды
+                    - condition: template
+                      value_template: >-
+                        {{ not
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Горячее')
+                        }}
+                      alias: Уменьшается подача горячей воды
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('switch.smartbath_electric_drive_mixing_water','on')
+                        }}
+                      alias: Смешивание воды включено
+                  then:
+                    - service: switch.turn_on
+                      data: {}
+                      alias: Включить вращение мотора электропривода налево
+                      target:
+                        entity_id: switch.smartbath_electric_drive_left
+                  alias: Если смешивание воды включено, то запустить действие
+                - delay:
+                    hours: 0
+                    minutes: 0
+                    seconds: >-
+                      {{
+                      states('input_number.smartbath_electric_drive_start_delay')|round(0)
+                      }}
+                    milliseconds: 0
+                  alias: Задержка выключения электропривода
+                - if:
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('input_boolean.smartbath_electric_drive_delay_on_off',
+                        'on') }}
+                      alias: Задержка включения электропривода включена
+                  then:
+                    - service: switch.turn_off
+                      data: {}
+                      target:
+                        entity_id:
+                          - switch.smartbath_electric_drive_left
+                      alias: Выключить вращение мотора электропривода налево
+                  alias: >-
+                    Если задержка включения электропривода включена, то
+                    выключить вращение мотора электропривода налево
+                - delay:
+                    hours: 0
+                    minutes: 0
+                    seconds: >-
+                      {{
+                      states('input_number.smartbath_electric_drive_start_delay')|round(0)
+                      }}
+                    milliseconds: 0
+                  alias: Задержка включения электропривода
+            alias: >-
+              Вращение клапана до тех пор, пока не будет достигнута комфортная
+              температура воды
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ is_state('input_boolean.smartbath_electric_drive_delay_on_off',
+              'off') }}
+            alias: Задержка включения электропривода выключена
+        sequence:
+          - repeat:
+              until:
+                - condition: template
+                  alias: >-
+                    Вращение клапана до тех пор, пока не будет достигнута
+                    комфортная температура воды
+                  value_template: >-
+                    {{
+                    is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Комфорт')
+                    }}
+              sequence:
+                - if:
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Холоднее')
+                        }}
+                      alias: Увеличивается подача холодной воды
+                    - condition: template
+                      value_template: >-
+                        {{ not
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Горячее')
+                        }}
+                      alias: Уменьшается подача горячей воды
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('switch.smartbath_electric_drive_mixing_water','on')
+                        }}
+                      alias: Смешивание воды включено
+                  then:
+                    - service: switch.turn_on
+                      data: {}
+                      target:
+                        entity_id:
+                          - switch.smartbath_electric_drive_left
+                      alias: Включить вращение электропривода налево
+                  alias: Если смешивание воды включено, то запустить действие
+            alias: >-
+              Вращение клапана до тех пор, пока не будет достигнута комфортная
+              температура воды
+mode: restart
+
+```
+  
+</details>
+
+<details>
+  <summary>Автоматизация №6: Умная ванна: Смешивание воды с таймером. Горячее</summary>
+  
+```
+alias: "Умная ванна: Смешивание воды с таймером. Горячее"
+description: >-
+  Смешивание воды делается с помощью трехходового клапана с электроприводом.
+  Если включено смешивание воды и текущая температура воды будет ниже или выше
+  установленной, то будет запущено смешивание воды.
+trigger:
+  - platform: state
+    entity_id:
+      - switch.smartbath_electric_drive_mixing_water
+    alias: "Выключатель: Смешивание воды"
+  - platform: state
+    entity_id:
+      - climate.smartbath_electric_drive_target_water_temperature
+    from: "off"
+    to: auto
+    alias: "Термостат: Температура воды"
+  - platform: state
+    entity_id:
+      - >-
+        sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature
+    from: Стоп
+    alias: "Сенсор: Смешивание воды"
+  - platform: state
+    entity_id:
+      - >-
+        sensor.smartbath_electric_drive_difference_between_current_and_target_water_temperature
+    alias: "Сенсор: Целевая температура"
+  - platform: state
+    entity_id:
+      - input_boolean.smartbath_electric_drive_delay_on_off
+    alias: Задержка включения электропривода
+condition:
+  - condition: template
+    value_template: >-
+      {{
+      is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Горячее')
+      }}
+    alias: Увеличить подачу горячей воды
+  - condition: template
+    value_template: >-
+      {{
+      is_state('climate.smartbath_electric_drive_target_water_temperature','auto')
+      }}
+    alias: Авто смешивание воды включено
+  - condition: template
+    value_template: >-
+      {{ is_state('input_boolean.smartbath_electric_drive_delay_on_off', 'on')
+      }}
+    alias: Задержка включения электропривода включена
+action:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ is_state('input_boolean.smartbath_electric_drive_delay_on_off',
+              'on') }}
+            alias: Задержка включения электропривода включена
+        sequence:
+          - repeat:
+              until:
+                - condition: or
+                  conditions:
+                    - condition: template
+                      alias: >-
+                        Вращение клапана до тех пор, пока не будет достигнута
+                        комфортная температура воды
+                      value_template: >-
+                        {{
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Комфорт')
+                        }}
+                    - condition: template
+                      alias: Задержка включения электропривода выключена
+                      value_template: >-
+                        {{
+                        is_state('input_boolean.smartbath_electric_drive_delay_on_off',
+                        'off') }}
+                  alias: Условие или
+              sequence:
+                - if:
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Горячее')
+                        }}
+                      alias: Увеличивается подача горячей воды
+                    - condition: template
+                      value_template: >-
+                        {{ not
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Холоднее')
+                        }}
+                      alias: Уменьшается подача холодной воды
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('switch.smartbath_electric_drive_mixing_water','on')
+                        }}
+                      alias: Смешивание воды включено
+                  then:
+                    - service: switch.turn_on
+                      data: {}
+                      target:
+                        entity_id:
+                          - switch.smartbath_electric_drive_right
+                      alias: Включить вращение мотора электропривода направо
+                  alias: Если смешивание воды включено, то запустить действие
+                - delay:
+                    hours: 0
+                    minutes: 0
+                    seconds: >-
+                      {{
+                      states('input_number.smartbath_electric_drive_start_delay')|round(0)
+                      }}
+                    milliseconds: 0
+                  alias: Задержка выключения электропривода
+                - service: switch.turn_off
+                  data: {}
+                  target:
+                    entity_id:
+                      - switch.smartbath_electric_drive_right
+                  alias: Выключить вращение мотора электропривода направо
+                - delay:
+                    hours: 0
+                    minutes: 0
+                    seconds: >-
+                      {{
+                      states('input_number.smartbath_electric_drive_start_delay')|round(0)
+                      }}
+                    milliseconds: 0
+                  alias: Задержка включения электропривода
+                - if:
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('input_boolean.smartbath_electric_drive_delay_on_off',
+                        'on') }}
+                      alias: Задержка включения электропривода включена
+                  then:
+                    - service: switch.turn_off
+                      data: {}
+                      target:
+                        entity_id:
+                          - switch.smartbath_electric_drive_right
+                      alias: Выключить вращение мотора электропривода направо
+                  alias: >-
+                    Если задержка включения электропривода включена, то
+                    выключить вращение мотора электропривода направо
+            alias: >-
+              Вращение клапана до тех пор, пока не будет достигнута комфортная
+              температура воды
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ is_state('input_boolean.smartbath_electric_drive_delay_on_off',
+              'off') }}
+            alias: Задержка включения электропривода выключена
+        sequence:
+          - repeat:
+              until:
+                - condition: template
+                  alias: >-
+                    Вращение клапана до тех пор, пока не будет достигнута
+                    комфортная температура воды
+                  value_template: >-
+                    {{
+                    is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Комфорт')
+                    }}
+              sequence:
+                - if:
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Горячее')
+                        }}
+                      alias: Увеличивается подача горячей воды
+                    - condition: template
+                      value_template: >-
+                        {{ not
+                        is_state('sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature','Холоднее')
+                        }}
+                      alias: Уменьшается подача холодной воды
+                    - condition: template
+                      value_template: >-
+                        {{
+                        is_state('switch.smartbath_electric_drive_mixing_water','on')
+                        }}
+                      alias: Смешивание воды включено
+                  then:
+                    - service: switch.turn_on
+                      data: {}
+                      target:
+                        entity_id:
+                          - switch.smartbath_electric_drive_right
+                      alias: Включить вращение электропривода направо
+                  alias: Если смешивание воды включено, то запустить действие
+            alias: >-
+              Вращение клапана до тех пор, пока не будет достигнута комфортная
+              температура воды
+mode: restart
+
+```
+  
+</details>
+
+<details>
+  <summary>Автоматизация №7: Умная ванна: Смешивание воды выключено</summary>
+  
+```
+alias: "Умная ванна: Смешивание воды выключено"
+description: >-
+  При выключении авто режима смешивания холодной и горячей воды, вращение
+  электропривода выключается
+trigger:
+  - platform: state
+    entity_id:
+      - switch.smartbath_electric_drive_mixing_water
+    alias: "Выключатель: Смешивание воды. Выключено"
+    from: "on"
+    to: "off"
+    id: Смешивание воды выключено
+  - platform: state
+    entity_id:
+      - >-
+        sensor.smartbath_electric_drive_decrease_or_increase_in_water_temperature
+    to: Комфорт
+    alias: "Сенсор: Смешивание воды. Комфорт"
+    id: Комфортная температура воды
+  - platform: state
+    entity_id:
+      - switch.smartbath_electric_drive_left
+    alias: "Электропривод: Налево"
+    id: "Электропривод: Налево"
+    from: "off"
+    to: "on"
+  - platform: state
+    entity_id:
+      - switch.smartbath_electric_drive_right
+    alias: "Электропривод: Направо"
+    id: "Электропривод: Направо"
+    from: "off"
+    to: "on"
+  - platform: state
+    entity_id:
+      - input_boolean.smartbath_electric_drive_delay_on_off
+    alias: Задержка включения сервопривода выключена
+    from: "on"
+    to: "off"
+    id: Задержка включения сервопривода выключена
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 0
+condition: []
+action:
+  - choose:
+      - conditions:
+          - condition: or
+            conditions:
+              - condition: trigger
+                id: Смешивание воды выключено
+                alias: Смешивание воды выключено
+              - condition: trigger
+                id: Комфортная температура воды
+                alias: Комфортная температура воды
+              - condition: trigger
+                id: Задержка включения сервопривода выключена
+                alias: Задержка включения сервопривода выключена
+            alias: Условие или
+        sequence:
+          - service: switch.turn_off
+            data: {}
+            target:
+              entity_id:
+                - switch.smartbath_electric_drive_left
+                - switch.smartbath_electric_drive_right
+            alias: Выключить электропривод
+      - conditions:
+          - condition: trigger
+            id: "Электропривод: Налево"
+            alias: "Электропривод: Налево"
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ is_state('switch.smartbath_electric_drive_right','on') }}"
+                alias: "Электропривод: Направо включено"
+            then:
+              - service: switch.turn_off
+                data: {}
+                target:
+                  entity_id: switch.smartbath_electric_drive_right
+                alias: Выключить выключатель электропривода направо
+            alias: >-
+              Если включен электропривод направо, то выключить выключатель
+              направо
+      - conditions:
+          - condition: trigger
+            id: "Электропривод: Направо"
+            alias: "Электропривод: Направо"
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ is_state('switch.smartbath_electric_drive_left','on') }}"
+                alias: "Электропривод: Налево включено"
+            then:
+              - service: switch.turn_off
+                data: {}
+                target:
+                  entity_id: switch.smartbath_electric_drive_left
+                alias: Выключить выключатель электропривода налево
+            alias: Если включен электропривод налево, то выключить выключатель налево
+mode: parallel
+max: 10
+
+```
+  
+</details>
