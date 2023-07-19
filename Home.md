@@ -1,4 +1,5 @@
 Добро пожаловать в википедию проекта "Умная ванна"
+## Вариант Zigbee
 
 * [Схема 8 канального реле](https://github.com/DivanX10/smart-bath/wiki/Схема-8-канального-реле)
 * [Общая конфигурация PTVO для умной ванны](https://github.com/DivanX10/smart-bath/wiki/Общая-конфигурация-PTVO-для-умной-ванны)
@@ -15,6 +16,10 @@
 * [Home Assistant: Панель управления, автоматизация и прочее](https://github.com/DivanX10/smart-bath/wiki/Home-Assistant:-Панель-управления,-автоматизация-и-прочее)
 * [Блок управления ванной](https://github.com/DivanX10/smart-bath/wiki/Блок-управления-ванной)
 * [Как 8 канальное реле подключить к Homed Zigbee?](https://github.com/DivanX10/smart-bath/wiki/Как-реле-подключить-к-Homed-Zigbee%3F)
+
+
+## Вариант ESP
+* [Альтернативный вариант управления ванной через ESP32](https://github.com/DivanX10/smart-bath/wiki/Альтернативный-вариант-управления-ванной-через-ESP32)
 
 
 
