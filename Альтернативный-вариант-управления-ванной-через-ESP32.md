@@ -4,6 +4,18 @@
 Код для управления ванной смотреть [здесь](https://github.com/DivanX10/smart-bath/blob/main/yaml/smartbart-water-control.yaml)
 
 <details>
+  <summary>Фото щитка для управления ванной</summary>
+  
+
+![image](https://github.com/DivanX10/smart-bath/assets/64090632/06ce23e4-c7cb-41b6-b425-3dc4c0384024)
+![1679006979240](https://github.com/DivanX10/smart-bath/assets/64090632/a50e0bf4-5696-46c3-9176-6646fd492c55)
+![1679006979220](https://github.com/DivanX10/smart-bath/assets/64090632/2454dfae-d39c-46ae-9536-41e07141ef4b)
+
+  
+</details>
+
+
+<details>
   <summary>Схема подключения</summary>
   
 
