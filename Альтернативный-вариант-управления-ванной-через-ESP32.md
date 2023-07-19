@@ -1,7 +1,14 @@
-Альтернативный вариант управления ванной через ESP32, это позволит управлять ванной автономно
+Альтернативный вариант управления ванной через ESP32, это позволит управлять ванной автономно. Материалы выложены как есть
 
 
 Код для управления ванной смотреть [здесь](https://github.com/DivanX10/smart-bath/blob/main/yaml/smartbart-water-control.yaml)
+
+<details>
+  <summary>Фото управляющей арматуры</summary>
+
+![image](https://github.com/DivanX10/smart-bath/assets/64090632/f0e23eef-22fd-4ff6-a76b-460a92e83a1f)
+
+</details>
 
 <details>
   <summary>Фото щитка для управления ванной</summary>
